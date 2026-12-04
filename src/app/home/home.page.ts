@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import {
@@ -59,7 +59,8 @@ export class HomePage {
   constructor(
     private toastController: ToastController,
     private alertController: AlertController,
-    private modalController: ModalController
+    private modalController: ModalController,
+    private cdr: ChangeDetectorRef
   ) {
     addIcons({ settingsOutline, trash, create });
 
@@ -77,11 +78,12 @@ export class HomePage {
         { id: 9, titulo: 'peras', completada: false, precio: 6 }
       ];
 
-      // Se añaden detrás de los que el usuario haya podido crear mientras cargaba
+        // Se añaden detrás de los que el usuario haya podido crear mientras cargaba
       this.listaDeProductos = [...this.listaDeProductos, ...productosIniciales];
       this.cargando = false;
+      this.cdr.markForCheck(); // avisa a Angular de que hay que repintar
     }, 2000);
-  }
+    }
 
   agregarProducto() {
     // No hacemos nada si el nombre está vacío o el precio no es válido
@@ -101,6 +103,11 @@ export class HomePage {
 
     // Reseteamos el formulario
     this.nuevoProducto = { id: 0, titulo: '', completada: false, precio: 0 };
+  }
+
+  // Se ejecuta cuando una tarjeta se desliza lo suficiente hacia la izquierda
+  eliminarProducto(id: number) {
+    this.listaDeProductos = this.listaDeProductos.filter(p => p.id !== id);
   }
 
   // IMPLEMENTANDO TOASTS
