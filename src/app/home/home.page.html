@@ -45,24 +45,47 @@
         <h3 id="products-title">Productos</h3>
       </div>
 
-      <ion-grid *ngIf="listaDeProductos.length > 0; else emptyList">
-        <ion-row>
-          @for (Producto of listaDeProductos; track Producto) {
-            <ion-col size="6" size-md="4">
-              <ion-card>
-                <ion-card-header>
-                  <ion-card-title>{{ Producto.titulo }}</ion-card-title>
-                  <ion-card-subtitle>{{ Producto.precio }} €</ion-card-subtitle>
-                </ion-card-header>
-              </ion-card>
-            </ion-col>
-          }
-        </ion-row>
-      </ion-grid>
-
-      <ng-template #emptyList>
-        <p class="empty-state">No hay productos disponibles por ahora</p>
-      </ng-template>
+      <!-- SECCIÓN DE CARGA (SKELETON): solo se ve mientras 'cargando' es true -->
+      @if (cargando) {
+        <ion-grid>
+          <ion-row>
+            @for (n of [1, 2, 3, 4, 5, 6]; track n) {
+              <ion-col size="6" size-md="4">
+                <ion-card>
+                  <ion-card-header>
+                    <ion-card-title>
+                      <ion-skeleton-text [animated]="true" style="width: 70%;"></ion-skeleton-text>
+                    </ion-card-title>
+                    <ion-card-subtitle>
+                      <ion-skeleton-text [animated]="true" style="width: 40%;"></ion-skeleton-text>
+                    </ion-card-subtitle>
+                  </ion-card-header>
+                </ion-card>
+              </ion-col>
+            }
+          </ion-row>
+        </ion-grid>
+      } @else {
+        <!-- SECCIÓN DE CONTENIDO REAL: cuando la carga ha terminado -->
+        @if (listaDeProductos.length > 0) {
+          <ion-grid>
+            <ion-row>
+              @for (Producto of listaDeProductos; track Producto.id) {
+                <ion-col size="6" size-md="4">
+                  <ion-card>
+                    <ion-card-header>
+                      <ion-card-title>{{ Producto.titulo }}</ion-card-title>
+                      <ion-card-subtitle>{{ Producto.precio }} €</ion-card-subtitle>
+                    </ion-card-header>
+                  </ion-card>
+                </ion-col>
+              }
+            </ion-row>
+          </ion-grid>
+        } @else {
+          <p class="empty-state">No hay productos disponibles por ahora</p>
+        }
+      }
 
       <div class="actions">
         <ion-button color="danger">
